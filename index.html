@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="th" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>กระเป๋าเงินของฉัน Ultimate ✨ บริหารเงิน · ของอยากได้ · สัญญา · ลงทุน</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Mali & Anuphan -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Mali:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        mali: ['Mali', 'cursive', 'sans-serif'],
+                        sans: ['Anuphan', 'sans-serif'],
+                    },
+                    colors: {
+                        lavender: {
+                            50: '#F5F3FF',
+                            100: '#EDE9FE',
+                            200: '#DDD6FE',
+                            300: '#C4B5FD',
+                            800: '#1E1B36',
+                            900: '#131122',
+                        },
+                        brand: {
+                            500: '#6366F1',
+                            600: '#4F46E5',
+                            700: '#4338CA',
+                        },
+                        sunny: {
+                            400: '#FACC15',
+                            500: '#EAB308',
+                            950: '#422006',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 25px -5px rgba(79, 70, 229, 0.14), 0 8px 10px -6px rgba(79, 70, 229, 0.08)',
+                        'card': '0 4px 20px -2px rgba(79, 70, 229, 0.07)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Anuphan', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-mali {
+            font-family: 'Mali', cursive, sans-serif;
+        }
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(79, 70, 229, 0.25); border-radius: 9999px; }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-float { animation: floatSlow 3s ease-in-out infinite; }
+        .sig-canvas { touch-action: none; cursor: crosshair; }
+        .slide-track {
+            position: relative;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+        .slide-thumb {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            transition: transform 0.2s ease;
+        }
+        .slide-thumb.dragging {
+            transition: none;
+        }
+    </style>
+</head>
+<body class="bg-lavender-50 dark:bg-lavender-900 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300 pb-28">
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 inset-x-4 z-50 flex flex-col items-center gap-2 pointer-events-none"></div>
+
+    <!-- Main Container -->
+    <div class="max-w-xl md:max-w-3xl mx-auto px-4 pt-4">
+
+        <!-- Header -->
+        <header class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-600 to-indigo-500 text-white flex items-center justify-center shadow-md shadow-brand-600/25 animate-float">
+                    <i class="fa-solid fa-wallet text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-mali text-lg sm:text-xl font-bold text-brand-700 dark:text-indigo-300 leading-tight">กระเป๋าเงินของฉัน</h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400">My Edition · ออม · หลักฐาน · เบิกได้จริง ✨</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="exportTransactionsCSV()" title="ส่งออก CSV"
+                    class="w-10 h-10 rounded-2xl bg-white dark:bg-lavender-800 text-emerald-600 dark:text-emerald-400 shadow-card border border-purple-100 dark:border-indigo-900 flex items-center justify-center hover:scale-105 active:scale-95 transition">
+                    <i class="fa-solid fa-file-csv text-base"></i>
+                </button>
+                <button onclick="exportBackupJSON()" title="สำรองข้อมูลทั้งหมด (JSON)"
+                    class="w-10 h-10 rounded-2xl bg-white dark:bg-lavender-800 text-brand-600 dark:text-indigo-300 shadow-card border border-purple-100 dark:border-indigo-900 flex items-center justify-center hover:scale-105 active:scale-95 transition">
+                    <i class="fa-solid fa-download text-base"></i>
+                </button>
+                <button onclick="toggleDarkMode()" aria-label="สลับโหมดมืด"
+                    class="w-10 h-10 rounded-2xl bg-white dark:bg-lavender-800 text-brand-600 dark:text-sunny-400 shadow-card border border-purple-100 dark:border-indigo-900 flex items-center justify-center hover:scale-105 active:scale-95 transition">
+                    <i id="dark-mode-icon" class="fa-solid fa-moon text-base"></i>
+                </button>
+                <button onclick="openSettingsModal()" aria-label="ตั้งค่า"
+                    class="w-10 h-10 rounded-2xl bg-white dark:bg-lavender-800 text-slate-600 dark:text-slate-300 shadow-card border border-purple-100 dark:border-indigo-900 flex items-center justify-center hover:scale-105 active:scale-95 transition">
+                    <i class="fa-solid fa-gear text-base"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Hero Balance Card -->
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-brand-700 to-indigo-800 text-white p-5 sm:p-6 shadow-soft mb-5">
+            <div class="absolute -right-8 -top-8 w-40 h-40 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+            <div class="absolute -left-10 -bottom-10 w-44 h-44 rounded-full bg-sunny-400/15 blur-xl pointer-events-none"></div>
+
+            <div class="relative z-10">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-medium text-indigo-100 flex items-center gap-1.5">
+                        <i class="fa-solid fa-coins text-sunny-400"></i> เงินที่ใช้ได้ตอนนี้ (Spendable)
+                    </span>
+                    <span id="saving-level-badge" class="text-[11px] font-mali font-bold bg-sunny-400 text-sunny-950 px-3 py-1 rounded-full">
+                        Lv.1 นักออมเริ่มต้น
+                    </span>
+                </div>
+
+                <div class="my-1.5 flex items-baseline gap-1.5">
+                    <span class="font-mali text-2xl sm:text-3xl font-bold text-sunny-400">฿</span>
+                    <span id="hero-spendable" class="font-mali text-4xl sm:text-5xl font-bold tracking-tight">0</span>
+                </div>
+                <p id="hero-net-worth-text" class="text-[11px] text-indigo-200 font-mali mb-3">ความมั่งคั่งสุทธิรวม (ใช้ได้ + เงินเก็บ): ฿0</p>
+
+                <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/15 text-xs">
+                    <div class="bg-white/10 backdrop-blur-sm rounded-2xl px-3 py-2">
+                        <span class="text-indigo-200 text-[10px] block">รับมาทั้งหมด</span>
+                        <span id="hero-total-income" class="font-mali font-bold text-emerald-300 text-sm">฿0</span>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm rounded-2xl px-3 py-2">
+                        <span class="text-indigo-200 text-[10px] block">จ่ายไปทั้งหมด</span>
+                        <span id="hero-total-expense" class="font-mali font-bold text-rose-300 text-sm">฿0</span>
+                    </div>
+                    <div class="bg-white/15 backdrop-blur-sm rounded-2xl px-3 py-2 border border-sunny-400/30">
+                        <span class="text-sunny-300 text-[10px] flex items-center gap-1">
+                            <i class="fa-solid fa-vault"></i> เงินเก็บสะสม
+                        </span>
+                        <span id="hero-saved-vault" class="font-mali font-bold text-sunny-400 text-sm">฿0</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 1: HISTORY & QUICK ADD -->
+        <main id="view-history" class="view-section space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="font-mali text-lg font-bold text-slate-800 dark:text-white">ประวัติเงินเข้า-ออก</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">โหลดข้อมูลเริ่มต้นจาก CSV อัตโนมัติ</p>
+                </div>
+                <button onclick="openTxModal()"
+                    class="font-mali text-xs sm:text-sm font-bold bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 rounded-2xl shadow-sm flex items-center gap-1.5 active:scale-95 transition">
+                    <i class="fa-solid fa-plus"></i> จดรายการ
+                </button>
+            </div>
+
+            <div id="history-list" class="space-y-2.5"></div>
+        </main>
+
+        <!-- VIEW 2: SAVED VAULT (เบิกได้จริง + ภารกิจการออม) -->
+        <section id="view-vault" class="view-section hidden space-y-4">
+            <div class="bg-gradient-to-br from-amber-400 to-yellow-500 text-sunny-950 rounded-3xl p-5 shadow-card space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-white/35 flex items-center justify-center text-2xl">
+                            <i class="fa-solid fa-vault"></i>
+                        </div>
+                        <div>
+                            <p class="font-mali text-xs font-bold opacity-85" id="vault-goal-name">กองทุนออมเงินของฉัน</p>
+                            <p id="vault-card-amount" class="font-mali text-3xl font-bold">฿0</p>
+                        </div>
+                    </div>
+                    <button onclick="editVaultGoal()" class="text-xs font-mali font-bold bg-white/30 hover:bg-white/50 px-3 py-1.5 rounded-xl transition">
+                        <i class="fa-solid fa-pen"></i> ตั้งเป้า
+                    </button>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs font-mali font-bold">
+                        <span id="vault-progress-label">ความคืบหน้า: 0%</span>
+                        <span id="vault-goal-target">เป้า: ฿10,000</span>
+                    </div>
+                    <div class="w-full h-3.5 bg-sunny-950/15 rounded-full overflow-hidden">
+                        <div id="vault-progress-bar" class="h-full bg-sunny-950 rounded-full transition-all duration-500" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                    <button onclick="openVaultModal('deposit')"
+                        class="font-mali text-xs sm:text-sm font-bold bg-sunny-950 text-sunny-400 py-2.5 rounded-2xl shadow-sm hover:opacity-90 active:scale-95 transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-piggy-bank"></i> ออมเงินเพิ่ม
+                    </button>
+                    <button onclick="openVaultModal('withdraw')"
+                        class="font-mali text-xs sm:text-sm font-bold bg-white text-sunny-950 py-2.5 rounded-2xl shadow-sm hover:bg-amber-50 active:scale-95 transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-arrow-up-from-bracket"></i> เบิกเงินเก็บมาใช้
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white dark:bg-lavender-800 rounded-3xl p-4 shadow-card border border-purple-100 dark:border-indigo-900">
+                <h3 class="font-mali text-sm font-bold text-slate-800 dark:text-white mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-clock-rotate-left text-brand-600"></i> ประวัติการออม / เบิกเงินเก็บ
+                </h3>
+                <div id="vault-history-list" class="space-y-2 text-xs"></div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: BUY & VERIFY TRANSACTION (แท็บใหม่: ซื้อของ / ยืนยันธุรกรรม) -->
+        <section id="view-verify" class="view-section hidden space-y-4">
+            <div class="bg-white dark:bg-lavender-800 rounded-3xl p-5 shadow-card border border-purple-100 dark:border-indigo-900 space-y-4">
+                <div>
+                    <h2 class="font-mali text-lg font-bold text-brand-700 dark:text-indigo-300 flex items-center gap-2">
+                        <i class="fa-solid fa-shield-check text-emerald-500"></i> ซื้อของ / ยืนยันธุรกรรม
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">แนบใบเสร็จ + รูปของ/จำนวนเงิน + ลายเซ็น แล้วสไลด์เพื่อยืนยัน</p>
+                </div>
+
+                <!-- Transaction Info -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">ชื่อรายการ / สิ่งที่ซื้อ *</label>
+                        <input type="text" id="vf-title" placeholder="เช่น ซื้อคีย์บอร์ดใหม่, จ่ายค่าไฟ" oninput="validateVerifyForm()"
+                            class="w-full mt-1 bg-lavender-50 dark:bg-lavender-900 border border-purple-100 dark:border-indigo-800 rounded-2xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">จำนวนเงิน (บาท) *</label>
+                        <input type="number" id="vf-amount" placeholder="0" min="1" oninput="validateVerifyForm()"
+                            class="w-full mt-1 font-mali font-bold bg-lavender-50 dark:bg-lavender-900 border border-purple-100 dark:border-indigo-800 rounded-2xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">ประเภทธุรกรรม</label>
+                        <select id="vf-type" class="w-full mt-1 bg-lavender-50 dark:bg-lavender-900 border border-purple-100 dark:border-indigo-800 rounded-2xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="เงินออก">เงินออก (ซื้อของ / จ่ายเงิน)</option>
+                            <option value="เงินเข้า">เงินเข้า (รับเงิน / คืนเงิน)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-slate-600 dark:text-slate-300">หมวดหมู่</label>
+                        <select id="vf-category" class="w-full mt-1 bg-lavender-50 dark:bg-lavender-900 border border-purple-100 dark:border-indigo-800 rounded-2xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="ช้อปปิ้ง / ของอยากได้">ช้อปปิ้ง / ของอยากได้</option>
+                            <option value="อาหาร & เครื่องดื่ม">อาหาร & เครื่องดื่ม</option>
+                            <option value="เดินทาง">เดินทาง</option>
+                            <option value="ของใช้จำเป็น">ของใช้จำเป็น</option>
+                            <option value="อื่นๆ">อื่นๆ</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Photo Uploads (Compressed automatically) -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-lavender-50 dark:bg-lavender-900 p-3 rounded-2xl border border-dashed border-brand-500/40 text-center space-y-2">
+                        <p class="text-xs font-mali font-bold text-brand-700 dark:text-indigo-300">
+                            <i class="fa-solid fa-receipt"></i> รูปใบเสร็จ
+                        </p>
+                        <input type="file" id="vf-receipt-input" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'receipt')">
+                        <button type="button" onclick="document.getElementById('vf-receipt-input').click()"
+                            class="w-full text-[11px] font-semibold bg-white dark:bg-lavender-800 py-1.5 rounded-xl border border-purple-100 dark:border-indigo-800 hover:bg-purple-50 transition">
+                            เลือกรูป / ถ่ายภาพ
+                        </button>
+                        <img id="vf-receipt-preview" class="hidden w-full h-24 object-cover rounded-xl mx-auto border border-purple-200">
+                    </div>
+
+                    <div class="bg-lavender-50 dark:bg-lavender-900 p-3 rounded-2xl border border-dashed border-brand-500/40 text-center space-y-2">
+                        <p class="text-xs font-mali font-bold text-brand-700 dark:text-indigo-300">
+                            <i class="fa-solid fa-box-open"></i> รูปของ / จำนวนเงิน
+                        </p>
+                        <input type="file" id="vf-item-input" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'item')">
+                        <button type="button" onclick="document.getElementById('vf-item-input').click()"
+                            class="w-full text-[11px] font-semibold bg-white dark:bg-lavender-800 py-1.5 rounded-xl border border-purple-100 dark:border-indigo-800 hover:bg-purple-50 transition">
+                            เลือกรูป / ถ่ายภาพ
+                        </button>
+                        <img id="vf-item-preview" class="hidden w-full h-24 object-cover rounded-xl mx-auto border border-purple-200">
+                    </div>
+                </div>
+
+                <!-- Signature Pad -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-mali font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                            <i class="fa-solid fa-signature text-brand-600"></i> ลายเซ็นผู้ยืนยัน *
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <select id="vf-signer-role" class="text-[11px] bg-lavender-50 dark:bg-lavender-900 border border-purple-100 dark:border-indigo-800 rounded-lg px-2 py-1">
+                                <option value="ผู้จ่ายเงิน">ผู้จ่ายเงิน</option>
+                                <option value="ผู้รับเงิน">ผู้รับเงิน</option>
+                                <option value="ผู้เบิกเงิน">ผู้เบิกเงิน</option>
+                            </select>
+                            <button type="button" onclick="clearSignature()" class="text-[11px] font-bold text-rose-500 hover:underline">
+                                ล้างลายเซ็น
+                            </button>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl border-2 border-purple-200 dark:border-indigo-700 overflow-hidden">
+                        <canvas id="signature-canvas" class="sig-canvas w-full h-36 block"></canvas>
+                    </div>
+                </div>
+
+                <!-- Validation Hint -->
+                <p id="vf-status-hint" class="text-[11px] text-amber-600 dark:text-amber-400 font-medium text-center">
+                    กรุณากรอกชื่อรายการ, จำนวนเงิน และเซ็นลายเซ็นก่อนสไลด์ยืนยัน
+                </p>
+
+                <!-- Slide to Confirm -->
+                <div id="slide-container" class="slide-track w-full h-14 bg-slate-200 dark:bg-lavender-900 rounded-full flex items-center justify-center overflow-hidden border border-purple-200 dark:border-indigo-800">
+                    <span id="slide-label" class="font-mali text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400 pointer-events-none select-none">
+                        กรอกข้อมูลให้ครบเพื่อเปิดใช้งาน
+                    </span>
+                    <div id="slide-thumb" class="slide-thumb w-12 h-12 rounded-full bg-slate-400 text-white flex items-center justify-center shadow-md cursor-not-allowed">
+                        <i class="fa-solid fa-chevron-right text-lg"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: SETTINGS & BACKUP -->
+        <section id="view-settings" class="view-section hidden space-y-4">
+            <div class="bg-white dark:bg-lavender-800 rounded-3xl p-5 shadow-card border border-purple-100 dark:border-indigo-900 space-y-4">
+                <h2 class="font-mali text-lg font-bold text-slate-800 dark:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-database text-brand-600"></i> จัดการข้อมูล & สำรองไฟล์
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button onclick="exportTransactionsCSV()"
+                        class="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-left hover:opacity-90 transition">
+                        <p class="font-mali text-sm font-bold"><i class="fa-solid fa-file-csv mr-1.5"></i> ส่งออก CSV</p>
+                        <p class="text-[11px] opacity-80">รูปแบบตรงกับไฟล์เดิม (ไม่มีรูปภาพ)</p>
+                    </button>
+
+                    <label class="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-left hover:opacity-90 transition cursor-pointer block">
+                        <p class="font-mali text-sm font-bold"><i class="fa-solid fa-file-import mr-1.5"></i> นำเข้า CSV</p>
+                        <p class="text-[11px] opacity-80">เพิ่มรายการจากไฟล์ CSV เดิม</p>
+                        <input type="file" accept=".csv" class="hidden" onchange="importCSV(event)">
+                    </label>
+
+                    <button onclick="exportBackupJSON()"
+                        class="p-3.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-brand-700 dark:text-indigo-300 text-left hover:opacity-90 transition">
+                        <p class="font-mali text-sm font-bold"><i class="fa-solid fa-download mr-1.5"></i> สำรองทั้งหมด (JSON)</p>
+                        <p class="text-[11px] opacity-80">เก็บรูปใบเสร็จ รูปของ ลายเซ็น ครบ!</p>
+                    </button>
+
+                    <label class="p-3.5 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-brand-700 dark:text-indigo-300 text-left hover:opacity-90 transition cursor-pointer block">
+                        <p class="font-mali text-sm font-bold"><i class="fa-solid fa-upload mr-1.5"></i> กู้คืนข้อมูล (JSON)</p>
+                        <p class="text-[11px] opacity-80">นำเข้าไฟล์สำรองที่เคยบันทึกไว้</p>
+                        <input type="file" accept=".json" class="hidden" onchange="importJSON(event)">
+                    </label>
+                </div>
+
+                <div class="pt-3 border-t border-purple-100 dark:border-indigo-900">
+                    <button onclick="resetToDefaultData()" class="w-full py-2.5 rounded-2xl text-xs font-mali font-bold text-rose-600 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 transition">
+                        รีเซ็ตกลับเป็นข้อมูลเริ่มต้นจาก CSV
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/90 dark:bg-lavender-800/95 backdrop-blur-md border-t border-purple-100 dark:border-indigo-900 shadow-lg">
+        <div class="max-w-xl mx-auto grid grid-cols-4 px-2 py-2">
+            <button onclick="switchTab('history')" id="nav-history" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-2xl text-brand-600 dark:text-indigo-300 font-bold transition">
+                <i class="fa-solid fa-list-ul text-lg"></i>
+                <span class="text-[10px] font-mali">ประวัติ</span>
+            </button>
+            <button onclick="switchTab('vault')" id="nav-vault" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-2xl text-slate-400 transition">
+                <i class="fa-solid fa-vault text-lg"></i>
+                <span class="text-[10px] font-mali">เงินเก็บ</span>
+            </button>
+            <button onclick="switchTab('verify')" id="nav-verify" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-2xl text-slate-400 transition">
+                <i class="fa-solid fa-shield-check text-lg"></i>
+                <span class="text-[10px] font-mali">ซื้อ/ยืนยัน</span>
+            </button>
+            <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-2xl text-slate-400 transition">
+                <i class="fa-solid fa-gear text-lg"></i>
+                <span class="text-[10px] font-mali">ตั้งค่า</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- MODAL: Quick Add Transaction -->
+    <div id="modal-tx" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-lavender-800 w-full max-w-md rounded-3xl p-5 shadow-xl space-y-3">
+            <div class="flex justify-between items-center">
+                <h3 class="font-mali font-bold text-base">จดรายการด่วน</h3>
+                <button onclick="closeModal('modal-tx')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <input type="text" id="tx-title" placeholder="ชื่อรายการ" class="w-full bg-lavender-50 dark:bg-lavender-900 rounded-2xl px-3.5 py-2.5 text-sm">
+            <input type="number" id="tx-amount" placeholder="จำนวนเงิน (บาท)" class="w-full font-mali font-bold bg-lavender-50 dark:bg-lavender-900 rounded-2xl px-3.5 py-2.5 text-sm">
+            <div class="grid grid-cols-2 gap-2">
+                <select id="tx-type" class="bg-lavender-50 dark:bg-lavender-900 rounded-2xl px-3 py-2.5 text-sm">
+                    <option value="เงินออก">เงินออก</option>
+                    <option value="เงินเข้า">เงินเข้า</option>
+                </select>
+                <input type="date" id="tx-date" class="bg-lavender-50 dark:bg-lavender-900 rounded-2xl px-3 py-2.5 text-sm">
+            </div>
+            <input type="text" id="tx-category" placeholder="หมวดหมู่ (เช่น อาหาร & เครื่องดื่ม)" value="อาหาร & เครื่องดื่ม" class="w-full bg-lavender-50 dark:bg-lavender-900 rounded-2xl px-3.5 py-2.5 text-sm">
+            <button onclick="saveQuickTx()" class="w-full font-mali font-bold bg-brand-600 text-white py-2.5 rounded-2xl hover:bg-brand-700 transition">บันทึกรายการ</button>
+        </div>
+    </div>
+
+    <!-- MODAL: Vault Deposit / Withdraw -->
+    <div id="modal-vault" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-lavender-800 w-full max-w-md rounded-3xl p-5 shadow-xl space-y-3">
+            <div class="flex justify-between items-center">
+                <h3 id="vault-modal-title" class="font-mali font-bold text-base">จัดการเงินเก็บ</h3>
+                <button onclick="closeModal('modal-vault')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <input type="hidden" id="vault-action-type">
+            <div>
+                <label class="text-xs text-slate-500">จำนวนเงิน (บาท)</label>
+                <input type="number" id="vault-action-amount" placeholder="0" class="w-full mt-1 font-mali font-bold bg-lavender-50 dark:bg-lavender-900 rounded-2xl px-3.5 py-2.5 text-base">
+            </div>
+            <div id="vault-reason-wrap" class="space-y-2">
+                <label class="text-xs text-slate-500">ประเภทการเบิก</label>
+                <select id="vault-withdraw-kind" class="w-full bg-lavender-50 dark:bg-lavender-900 rounded-2xl px-3.5 py-2.5 text-sm">
+                    <option value="เบิกฉุกเฉิน">เบิกฉุกเฉิน</option>
+                    <option value="เบิกตามเป้าหมาย">เบิกตามเป้าหมาย</option>
+                    <option value="เบิกใช้จ่ายทั่วไป">เบิกใช้จ่ายทั่วไป</option>
+                </select>
+            </div>
+            <div>
+                <label class="text-xs text-slate-500">เหตุผล / หมายเหตุ</label>
+                <input type="text" id="vault-action-note" placeholder="เช่น ออมประจำเดือน หรือ ค่าซ่อมรถ" class="w-full mt-1 bg-lavender-50 dark:bg-lavender-900 rounded-2xl px-3.5 py-2.5 text-sm">
+            </div>
+            <button onclick="submitVaultAction()" id="vault-submit-btn" class="w-full font-mali font-bold bg-brand-600 text-white py-2.5 rounded-2xl transition">ยืนยัน</button>
+        </div>
+    </div>
+
+    <!-- MODAL: Evidence Viewer -->
+    <div id="modal-evidence" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-lavender-800 w-full max-w-lg rounded-3xl p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center">
+                <h3 class="font-mali font-bold text-base text-brand-700 dark:text-indigo-300">หลักฐานการทำธุรกรรม</h3>
+                <button onclick="closeModal('modal-evidence')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="evidence-content" class="space-y-3 text-sm"></div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // INITIAL DATA (FROM my-wallet-2026-12-18.csv)
+        // ============================================================
+        const DEFAULT_STATE = {
+            transactions: [
+                { id: 'tx-1', date: '2026-12-18', type: 'เงินออก', title: 'ช้อปปิ้ง / ของอยากได้', category: 'เดินทาง', amount: 5000, evidence: null },
+                { id: 'tx-2', date: '2026-12-18', type: 'เงินเข้า', title: 'เงินเดือนเข้า', category: 'เงินเดือน / ค่าขนม', amount: 25000, evidence: null },
+                { id: 'tx-3', date: '2026-12-18', type: 'เงินออก', title: 'ค่าอาหารกลางวัน', category: 'อาหาร & เครื่องดื่ม', amount: 180, evidence: null }
+            ],
+            vaultBalance: 0,
+            vaultGoal: 10000,
+            vaultGoalName: 'กองทุนออมเงินของฉัน',
+            vaultLogs: []
+        };
+
+        const STORAGE_KEY = 'my_wallet_ultimate_v2';
+        let state = loadState();
+        let currentReceiptData = null;
+        let currentItemData = null;
+        let hasSigned = false;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                showToast('พื้นที่จัดเก็บเบราว์เซอร์ใกล้เต็ม แนะนำให้สำรองไฟล์ JSON', 'error');
+            }
+            renderAll();
+        }
+
+        function resetToDefaultData() {
+            if (!confirm('ต้องการรีเซ็ตกลับเป็นข้อมูลเริ่มต้นจาก CSV หรือไม่?')) return;
+            state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+            saveState();
+            showToast('รีเซ็ตข้อมูลเรียบร้อยแล้ว');
+        }
+
+        // ============================================================
+        // UTILITIES
+        // ============================================================
+        function fmt(n) {
+            return Number(n || 0).toLocaleString('th-TH');
+        }
+
+        function todayISO() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function showToast(msg, type = 'success') {
+            const c = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const color = type === 'error' ? 'bg-rose-600' : 'bg-slate-900 dark:bg-brand-600';
+            el.className = `${color} text-white text-xs font-mali font-bold px-4 py-2.5 rounded-2xl shadow-lg pointer-events-auto transition-all`;
+            el.innerText = msg;
+            c.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+        function openSettingsModal() { switchTab('settings'); }
+
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            const icon = document.getElementById('dark-mode-icon');
+            icon.className = html.classList.contains('dark') ? 'fa-solid fa-sun text-base' : 'fa-solid fa-moon text-base';
+        }
+
+        // ============================================================
+        // TABS & RENDERING
+        // ============================================================
+        function switchTab(tab) {
+            document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
+            document.getElementById('view-' + tab).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                b.classList.remove('text-brand-600', 'dark:text-indigo-300', 'font-bold');
+                b.classList.add('text-slate-400');
+            });
+            const active = document.getElementById('nav-' + tab);
+            active.classList.remove('text-slate-400');
+            active.classList.add('text-brand-600', 'dark:text-indigo-300', 'font-bold');
+
+            if (tab === 'verify') {
+                setTimeout(resizeSigCanvas, 50);
+                validateVerifyForm();
+            }
+        }
+
+        function calcBalances() {
+            let income = 0, expense = 0;
+            state.transactions.forEach(t => {
+                if (t.type === 'เงินเข้า') income += Number(t.amount);
+                else expense += Number(t.amount);
+            });
+            const netTx = income - expense;
+            const spendable = netTx - state.vaultBalance;
+            const netWorth = spendable + state.vaultBalance;
+            return { income, expense, spendable, netWorth };
+        }
+
+        function renderAll() {
+            const { income, expense, spendable, netWorth } = calcBalances();
+            document.getElementById('hero-spendable').innerText = fmt(spendable);
+            document.getElementById('hero-total-income').innerText = '฿' + fmt(income);
+            document.getElementById('hero-total-expense').innerText = '฿' + fmt(expense);
+            document.getElementById('hero-saved-vault').innerText = '฿' + fmt(state.vaultBalance);
+            document.getElementById('hero-net-worth-text').innerText = `ความมั่งคั่งสุทธิรวม (ใช้ได้ + เงินเก็บ): ฿${fmt(netWorth)}`;
+
+            // Saving Level
+            const badge = document.getElementById('saving-level-badge');
+            if (state.vaultBalance >= 50000) badge.innerText = 'Lv.5 ปรมาจารย์การออม';
+            else if (state.vaultBalance >= 20000) badge.innerText = 'Lv.4 นักออมมือโปร';
+            else if (state.vaultBalance >= 10000) badge.innerText = 'Lv.3 นักออมมีวินัย';
+            else if (state.vaultBalance >= 1000) badge.innerText = 'Lv.2 นักออมฝึกหัด';
+            else badge.innerText = 'Lv.1 นักออมเริ่มต้น';
+
+            // History list
+            const hList = document.getElementById('history-list');
+            if (!state.transactions.length) {
+                hList.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">ยังไม่มีรายการ</div>`;
+            } else {
+                hList.innerHTML = state.transactions.map(tx => {
+                    const isIn = tx.type === 'เงินเข้า';
+                    const amtClass = isIn ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
+                    const sign = isIn ? '+' : '-';
+                    const evBtn = tx.evidence
+                        ? `<button onclick="viewEvidence('${tx.id}')" class="mt-1 text-[10px] font-mali font-bold bg-indigo-50 dark:bg-indigo-900/50 text-brand-600 dark:text-indigo-300 px-2.5 py-0.5 rounded-full"><i class="fa-solid fa-paperclip"></i> ดูหลักฐาน</button>`
+                        : '';
+                    return `
+                        <div class="bg-white dark:bg-lavender-800 p-3.5 rounded-2xl shadow-card border border-purple-100/80 dark:border-indigo-900 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-xl ${isIn ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'} flex items-center justify-center shrink-0">
+                                    <i class="fa-solid ${isIn ? 'fa-arrow-down' : 'fa-arrow-up'}"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="font-mali text-sm font-bold truncate">${tx.title}</p>
+                                    <p class="text-[11px] text-slate-400">${tx.date} · ${tx.category}</p>
+                                    ${evBtn}
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <p class="font-mali text-sm font-bold ${amtClass}">${sign}฿${fmt(tx.amount)}</p>
+                                <button onclick="deleteTx('${tx.id}')" class="text-[10px] text-slate-300 hover:text-rose-500 mt-0.5"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Vault card
+            document.getElementById('vault-goal-name').innerText = state.vaultGoalName;
+            document.getElementById('vault-card-amount').innerText = '฿' + fmt(state.vaultBalance);
+            document.getElementById('vault-goal-target').innerText = `เป้า: ฿${fmt(state.vaultGoal)}`;
+            const pct = Math.min(100, Math.round((state.vaultBalance / Math.max(1, state.vaultGoal)) * 100));
+            document.getElementById('vault-progress-label').innerText = `ความคืบหน้า: ${pct}%`;
+            document.getElementById('vault-progress-bar').style.width = pct + '%';
+
+            const vList = document.getElementById('vault-history-list');
+            if (!state.vaultLogs.length) {
+                vList.innerHTML = `<p class="text-center text-slate-400 py-4">ยังไม่มีประวัติการออมหรือเบิกเงินเก็บ</p>`;
+            } else {
+                vList.innerHTML = state.vaultLogs.map(log => {
+                    const isDep = log.type === 'deposit';
+                    return `
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-lavender-50 dark:bg-lavender-900">
+                            <div>
+                                <p class="font-mali font-bold">${isDep ? 'ออมเงินเข้ากระปุก' : (log.kind || 'เบิกเงินเก็บ')}</p>
+                                <p class="text-[10px] text-slate-400">${log.date} · ${log.note || '-'}</p>
+                            </div>
+                            <span class="font-mali font-bold ${isDep ? 'text-emerald-600' : 'text-amber-600'}">${isDep ? '+' : '-'}฿${fmt(log.amount)}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // ============================================================
+        // QUICK TRANSACTIONS
+        // ============================================================
+        function openTxModal() {
+            document.getElementById('tx-date').value = todayISO();
+            openModal('modal-tx');
+        }
+
+        function saveQuickTx() {
+            const title = document.getElementById('tx-title').value.trim();
+            const amount = Number(document.getElementById('tx-amount').value);
+            const type = document.getElementById('tx-type').value;
+            const date = document.getElementById('tx-date').value || todayISO();
+            const category = document.getElementById('tx-category').value.trim() || 'ทั่วไป';
+            if (!title || amount <= 0) {
+                showToast('กรุณากรอกชื่อรายการและจำนวนเงินให้ถูกต้อง', 'error');
+                return;
+            }
+            state.transactions.unshift({ id: 'tx-' + Date.now(), date, type, title, category, amount, evidence: null });
+            saveState();
+            closeModal('modal-tx');
+            document.getElementById('tx-title').value = '';
+            document.getElementById('tx-amount').value = '';
+            showToast('บันทึกรายการเรียบร้อย');
+        }
+
+        function deleteTx(id) {
+            if (!confirm('ลบรายการนี้ใช่ไหม?')) return;
+            state.transactions = state.transactions.filter(t => t.id !== id);
+            saveState();
+            showToast('ลบรายการแล้ว');
+        }
+
+        // ============================================================
+        // VAULT (ออมเงินเพิ่ม / เบิกเงินเก็บมาใช้ได้จริง)
+        // ============================================================
+        function openVaultModal(action) {
+            document.getElementById('vault-action-type').value = action;
+            const isDep = action === 'deposit';
+            document.getElementById('vault-modal-title').innerText = isDep ? 'ออมเงินเข้ากระปุก' : 'เบิกเงินเก็บมาใช้';
+            document.getElementById('vault-reason-wrap').classList.toggle('hidden', isDep);
+            document.getElementById('vault-submit-btn').innerText = isDep ? 'ยืนยันออมเงิน' : 'ยืนยันเบิกเงินเก็บ';
+            document.getElementById('vault-action-amount').value = '';
+            document.getElementById('vault-action-note').value = '';
+            openModal('modal-vault');
+        }
+
+        function submitVaultAction() {
+            const action = document.getElementById('vault-action-type').value;
+            const amount = Number(document.getElementById('vault-action-amount').value);
+            const note = document.getElementById('vault-action-note').value.trim();
+            const kind = document.getElementById('vault-withdraw-kind').value;
+            const { spendable } = calcBalances();
+
+            if (amount <= 0) {
+                showToast('กรุณากรอกจำนวนเงินที่มากกว่า 0', 'error');
+                return;
+            }
+
+            if (action === 'deposit') {
+                if (amount > spendable) {
+                    showToast('เงินที่ใช้ได้ตอนนี้ไม่พอสำหรับการออมยอดนี้', 'error');
+                    return;
+                }
+                state.vaultBalance += amount;
+                state.vaultLogs.unshift({ date: todayISO(), type: 'deposit', amount, note });
+                if (typeof confetti === 'function') confetti({ particleCount: 50, spread: 60 });
+                showToast(`ออมเงินเพิ่ม ฿${fmt(amount)} สำเร็จ!`);
+            } else {
+                if (amount > state.vaultBalance) {
+                    showToast('ยอดเงินเก็บสะสมไม่เพียงพอสำหรับการเบิก', 'error');
+                    return;
+                }
+                state.vaultBalance -= amount;
+                state.vaultLogs.unshift({ date: todayISO(), type: 'withdraw', kind, amount, note });
+                showToast(`เบิกเงินเก็บ ฿${fmt(amount)} กลับมาใช้ได้แล้ว`);
+            }
+
+            saveState();
+            closeModal('modal-vault');
+        }
+
+        function editVaultGoal() {
+            const name = prompt('ตั้งชื่อเป้าหมายกระปุกออมเงิน:', state.vaultGoalName);
+            if (name === null) return;
+            const goal = Number(prompt('ตั้งยอดเงินเป้าหมาย (บาท):', state.vaultGoal));
+            if (name.trim()) state.vaultGoalName = name.trim();
+            if (goal > 0) state.vaultGoal = goal;
+            saveState();
+            showToast('อัปเดตเป้าหมายเรียบร้อย');
+        }
+
+        // ============================================================
+        // IMAGE COMPRESSION (Client-side)
+        // ============================================================
+        function handleImageUpload(event, target) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 640;
+                    let w = img.width, h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                        else { w = Math.round(w * maxDim / h); h = maxDim; }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    const compressed = canvas.toDataURL('image/jpeg', 0.65);
+
+                    if (target === 'receipt') {
+                        currentReceiptData = compressed;
+                        const p = document.getElementById('vf-receipt-preview');
+                        p.src = compressed;
+                        p.classList.remove('hidden');
+                    } else {
+                        currentItemData = compressed;
+                        const p = document.getElementById('vf-item-preview');
+                        p.src = compressed;
+                        p.classList.remove('hidden');
+                    }
+                    showToast('แนบรูปและย่อขนาดเรียบร้อย');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ============================================================
+        // SIGNATURE CANVAS
+        // ============================================================
+        const sigCanvas = document.getElementById('signature-canvas');
+        const sigCtx = sigCanvas.getContext('2d');
+        let drawing = false;
+
+        function resizeSigCanvas() {
+            const rect = sigCanvas.getBoundingClientRect();
+            if (!rect.width) return;
+            sigCanvas.width = rect.width;
+            sigCanvas.height = rect.height;
+            sigCtx.strokeStyle = '#1E1B36';
+            sigCtx.lineWidth = 2.5;
+            sigCtx.lineCap = 'round';
+        }
+
+        function getPos(e) {
+            const rect = sigCanvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        function startDraw(e) {
+            drawing = true;
+            hasSigned = true;
+            const pos = getPos(e);
+            sigCtx.beginPath();
+            sigCtx.moveTo(pos.x, pos.y);
+            validateVerifyForm();
+        }
+        function draw(e) {
+            if (!drawing) return;
+            e.preventDefault();
+            const pos = getPos(e);
+            sigCtx.lineTo(pos.x, pos.y);
+            sigCtx.stroke();
+        }
+        function endDraw() { drawing = false; }
+
+        sigCanvas.addEventListener('mousedown', startDraw);
+        sigCanvas.addEventListener('mousemove', draw);
+        window.addEventListener('mouseup', endDraw);
+        sigCanvas.addEventListener('touchstart', startDraw, { passive: false });
+        sigCanvas.addEventListener('touchmove', draw, { passive: false });
+        window.addEventListener('touchend', endDraw);
+
+        function clearSignature() {
+            sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+            hasSigned = false;
+            validateVerifyForm();
+        }
+
+        // ============================================================
+        // SMART SLIDE TO CONFIRM
+        // ============================================================
+        const slideContainer = document.getElementById('slide-container');
+        const slideThumb = document.getElementById('slide-thumb');
+        const slideLabel = document.getElementById('slide-label');
+        let isVerifyReady = false;
+        let sliding = false;
+        let startX = 0;
+
+        function validateVerifyForm() {
+            const title = document.getElementById('vf-title').value.trim();
+            const amount = Number(document.getElementById('vf-amount').value);
+            isVerifyReady = Boolean(title && amount > 0 && hasSigned);
+
+            const hint = document.getElementById('vf-status-hint');
+            if (isVerifyReady) {
+                hint.innerText = 'ข้อมูลครบถ้วน! เลื่อนแถบด้านล่างเพื่อยืนยัน';
+                hint.className = 'text-[11px] text-emerald-600 dark:text-emerald-400 font-bold text-center';
+                slideContainer.classList.remove('bg-slate-200');
+                slideContainer.classList.add('bg-emerald-100', 'dark:bg-emerald-950/50');
+                slideThumb.classList.remove('bg-slate-400', 'cursor-not-allowed');
+                slideThumb.classList.add('bg-emerald-600', 'cursor-grab');
+                slideLabel.innerText = 'Slide to Confirm →';
+            } else {
+                hint.innerText = 'กรุณากรอกชื่อรายการ, จำนวนเงิน และเซ็นลายเซ็นก่อนสไลด์ยืนยัน';
+                hint.className = 'text-[11px] text-amber-600 dark:text-amber-400 font-medium text-center';
+                slideContainer.classList.add('bg-slate-200');
+                slideContainer.classList.remove('bg-emerald-100', 'dark:bg-emerald-950/50');
+                slideThumb.classList.add('bg-slate-400', 'cursor-not-allowed');
+                slideThumb.classList.remove('bg-emerald-600', 'cursor-grab');
+                slideLabel.innerText = 'กรอกข้อมูลให้ครบเพื่อเปิดใช้งาน';
+            }
+        }
+
+        function slideStart(e) {
+            if (!isVerifyReady) {
+                showToast('กรุณากรอกชื่อ ยอดเงิน และเซ็นชื่อให้ครบก่อน', 'error');
+                return;
+            }
+            sliding = true;
+            slideThumb.classList.add('dragging');
+            startX = e.touches ? e.touches[0].clientX : e.clientX;
+        }
+
+        function slideMove(e) {
+            if (!sliding) return;
+            const currentX = e.touches ? e.touches[0].clientX : e.clientX;
+            const maxSlide = slideContainer.clientWidth - slideThumb.clientWidth - 8;
+            let dx = Math.max(0, Math.min(maxSlide, currentX - startX));
+            slideThumb.style.transform = `translateX(${dx}px)`;
+            if (dx >= maxSlide * 0.92) {
+                sliding = false;
+                slideThumb.classList.remove('dragging');
+                completeVerifiedTx();
+            }
+        }
+
+        function slideEnd() {
+            if (!sliding) return;
+            sliding = false;
+            slideThumb.classList.remove('dragging');
+            slideThumb.style.transform = 'translateX(0px)';
+        }
+
+        slideThumb.addEventListener('mousedown', slideStart);
+        window.addEventListener('mousemove', slideMove);
+        window.addEventListener('mouseup', slideEnd);
+        slideThumb.addEventListener('touchstart', slideStart, { passive: true });
+        window.addEventListener('touchmove', slideMove, { passive: true });
+        window.addEventListener('touchend', slideEnd);
+
+        function completeVerifiedTx() {
+            const title = document.getElementById('vf-title').value.trim();
+            const amount = Number(document.getElementById('vf-amount').value);
+            const type = document.getElementById('vf-type').value;
+            const category = document.getElementById('vf-category').value;
+            const role = document.getElementById('vf-signer-role').value;
+            const signatureData = sigCanvas.toDataURL('image/png');
+            const timestamp = new Date().toLocaleString('th-TH');
+
+            state.transactions.unshift({
+                id: 'tx-' + Date.now(),
+                date: todayISO(),
+                type,
+                title,
+                category,
+                amount,
+                evidence: {
+                    receipt: currentReceiptData,
+                    item: currentItemData,
+                    signature: signatureData,
+                    signerRole: role,
+                    timestamp
+                }
+            });
+
+            saveState();
+            if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 70 });
+            showToast('ยืนยันธุรกรรมและบันทึกหลักฐานสำเร็จ!');
+
+            // Reset form
+            document.getElementById('vf-title').value = '';
+            document.getElementById('vf-amount').value = '';
+            currentReceiptData = null;
+            currentItemData = null;
+            document.getElementById('vf-receipt-preview').classList.add('hidden');
+            document.getElementById('vf-item-preview').classList.add('hidden');
+            slideThumb.style.transform = 'translateX(0px)';
+            clearSignature();
+            switchTab('history');
+        }
+
+        function viewEvidence(txId) {
+            const tx = state.transactions.find(t => t.id === txId);
+            if (!tx || !tx.evidence) return;
+            const ev = tx.evidence;
+            document.getElementById('evidence-content').innerHTML = `
+                <div class="bg-lavender-50 dark:bg-lavender-900 p-3 rounded-2xl">
+                    <p class="font-mali font-bold">${tx.title} (฿${fmt(tx.amount)})</p>
+                    <p class="text-xs text-slate-500">${tx.type} · ${tx.category} · ${ev.timestamp}</p>
+                </div>
+                ${ev.receipt ? `<div><p class="text-xs font-bold mb-1">รูปใบเสร็จ</p><img src="${ev.receipt}" class="w-full rounded-2xl border"></div>` : '<p class="text-xs text-slate-400">ไม่มีรูปใบเสร็จ</p>'}
+                ${ev.item ? `<div><p class="text-xs font-bold mb-1">รูปของ / จำนวนเงิน</p><img src="${ev.item}" class="w-full rounded-2xl border"></div>` : '<p class="text-xs text-slate-400">ไม่มีรูปของ/จำนวนเงิน</p>'}
+                <div>
+                    <p class="text-xs font-bold mb-1">ลายเซ็น (${ev.signerRole || 'ผู้ยืนยัน'})</p>
+                    <img src="${ev.signature}" class="w-full bg-white rounded-2xl border p-2">
+                </div>
+            `;
+            openModal('modal-evidence');
+        }
+
+        // ============================================================
+        // EXPORT / IMPORT (CSV & JSON)
+        // ============================================================
+        function exportTransactionsCSV() {
+            const rows = [['วันที่', 'ประเภท', 'รายการ', 'หมวดหมู่', 'จำนวนเงิน']];
+            state.transactions.forEach(t => rows.push([t.date, t.type, t.title, t.category, t.amount]));
+            const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            downloadBlob(csv, `my-wallet-${todayISO()}.csv`, 'text/csv;charset=utf-8;');
+            showToast('ส่งออก CSV เรียบร้อย');
+        }
+
+        function exportBackupJSON() {
+            const json = JSON.stringify(state, null, 2);
+            downloadBlob(json, `my-wallet-backup-${todayISO()}.json`, 'application/json');
+            showToast('สำรองข้อมูลทั้งหมด (JSON) เรียบร้อย');
+        }
+
+        function downloadBlob(content, filename, type) {
+            const blob = new Blob([content], { type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importCSV(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
+                let added = 0;
+                for (let i = 1; i < lines.length; i++) {
+                    const cols = lines[i].split(',').map(s => s.replace(/^"|"$/g, '').trim());
+                    if (cols.length >= 5) {
+                        state.transactions.unshift({
+                            id: 'tx-imp-' + Date.now() + '-' + i,
+                            date: cols[0], type: cols[1], title: cols[2], category: cols[3], amount: Number(cols[4]) || 0, evidence: null
+                        });
+                        added++;
+                    }
+                }
+                saveState();
+                showToast(`นำเข้าจาก CSV สำเร็จ ${added} รายการ`);
+            };
+            reader.readAsText(file, 'utf-8');
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (Array.isArray(parsed.transactions)) {
+                        state = parsed;
+                        saveState();
+                        showToast('กู้คืนข้อมูลจาก JSON สำเร็จ!');
+                    } else {
+                        showToast('รูปแบบไฟล์ JSON ไม่ถูกต้อง', 'error');
+                    }
+                } catch (err) {
+                    showToast('อ่านไฟล์ JSON ไม่สำเร็จ', 'error');
+                }
+            };
+            reader.readAsText(file, 'utf-8');
+        }
+
+        // Initial render
+        renderAll();
+    </script>
+</body>
+</html>
